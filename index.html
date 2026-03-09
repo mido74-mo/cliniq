@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CliniQ - نظام إدارة العيادات</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1B4332;
+    --green-mid: #2D6A4F;
+    --green-main: #40916C;
+    --green-light: #74C69D;
+    --green-pale: #B7E4C7;
+    --green-mist: #D8F3DC;
+    --cream: #FAFAF7;
+    --white: #FFFFFF;
+    --dark: #0D1F17;
+    --text: #1A2E23;
+    --text-muted: #5A7A68;
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== LANGUAGE TOGGLE ===== */
+  .lang-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    padding: 4px;
+    border: 1px solid var(--green-pale);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  .lang-btn {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: transparent;
+    color: var(--text-muted);
+  }
+
+  .lang-btn.active {
+    background: var(--green-main);
+    color: white;
+  }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 900;
+    padding: 20px 60px 20px 140px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(250,250,247,0.95);
+    backdrop-filter: blur(20px);
+    padding: 14px 60px 14px 140px;
+    box-shadow: 0 2px 30px rgba(0,0,0,0.06);
+  }
+
+  nav .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--green-dark);
+    letter-spacing: -1px;
+    position: absolute;
+    right : 20px;
+  }
+
+  .logo span {
+    color: var(--green-main);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    justify-content: center;
+    
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: 500;
+    transition: color 0.3s;
+    padding-top: 20px;  
+  }
+
+  .nav-links a:hover { color: var(--green-main); }
+
+  .nav-cta {
+    background: var(--green-dark);
+    color: white !important;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600 !important;
+    transition: all 0.3s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--green-main) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(64,145,108,0.3);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+    gap: 60px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(116,198,157,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    right: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(64,145,108,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(30px, -30px); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    animation: slideUp 0.8s ease forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green-mist);
+    border: 1px solid var(--green-pale);
+    color: var(--green-mid);
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+
+  .hero-badge .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green-main);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--dark);
+    margin-bottom: 24px;
+  }
+
+  .hero h1 .highlight {
+    color: var(--green-main);
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero h1 .highlight::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: var(--green-pale);
+    border-radius: 2px;
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+    max-width: 500px;
+    font-weight: 400;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--green-dark);
+    color: white;
+    padding: 16px 36px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    font-family: 'Tajawal', sans-serif;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--green-main);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(27,67,50,0.25);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green-dark);
+    padding: 16px 36px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    border: 2px solid var(--green-pale);
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--green-main);
+    background: var(--green-mist);
+    transform: translateY(-3px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 36px;
+    margin-top: 56px;
+    padding-top: 36px;
+    border-top: 1px solid var(--green-pale);
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--green-dark);
+    font-family: 'Playfair Display', serif;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ===== HERO VISUAL ===== */
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    animation: slideUp 0.8s ease 0.2s both;
+  }
+
+  .phone-mockup {
+    width: 280px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .phone-frame {
+    background: var(--dark);
+    border-radius: 40px;
+    padding: 12px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.1);
+    position: relative;
+  }
+
+  .phone-screen {
+    background: white;
+    border-radius: 30px;
+    overflow: hidden;
+    height: 540px;
+  }
+
+  .phone-notch {
+    width: 100px;
+    height: 28px;
+    background: var(--dark);
+    border-radius: 0 0 20px 20px;
+    margin: 0 auto 16px;
+  }
+
+  .app-header {
+    background: var(--green-dark);
+    padding: 16px 20px;
+    color: white;
+  }
+
+  .app-header-text { font-size: 16px; font-weight: 700; }
+  .app-header-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+  .app-stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+    background: var(--cream);
+  }
+
+  .app-stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .app-stat-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .app-stat-num { font-size: 20px; font-weight: 800; color: var(--dark); }
+  .app-stat-label { font-size: 10px; color: var(--text-muted); }
+
+  .app-list {
+    padding: 12px;
+    background: var(--cream);
+    flex: 1;
+  }
+
+  .app-list-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .app-patient-card {
+    background: white;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .app-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .app-patient-name { font-size: 12px; font-weight: 700; color: var(--dark); }
+  .app-patient-time { font-size: 10px; color: var(--text-muted); }
+
+  .app-status {
+    margin-right: auto;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .status-waiting { background: #FFF3E0; color: #E65100; }
+  .status-done { background: #E8F5E9; color: #2E7D32; }
+  .status-next { background: #E3F2FD; color: #1565C0; }
+
+  /* Floating cards */
+  .float-card {
+    position: absolute;
+    background: white;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    animation: floatCard 4s ease-in-out infinite;
+  }
+
+  .float-card-1 {
+    right: -60px;
+    top: 80px;
+    animation-delay: 0s;
+  }
+
+  .float-card-2 {
+    left: -50px;
+    bottom: 120px;
+    animation-delay: 2s;
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .float-icon { font-size: 24px; margin-bottom: 6px; }
+  .float-title { font-size: 12px; font-weight: 700; color: var(--dark); }
+  .float-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* ===== SECTION COMMON ===== */
+  section { padding: 100px 60px; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--green-main);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--green-main);
+    border-radius: 1px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 900;
+    color: var(--dark);
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+
+  .section-sub {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ===== ROLES SECTION ===== */
+  .roles-section {
+    background: var(--dark);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .roles-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(64,145,108,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(116,198,157,0.1) 0%, transparent 50%);
+  }
+
+  .roles-section .section-title { color: white; }
+  .roles-section .section-sub { color: rgba(255,255,255,0.6); }
+  .roles-section .section-label { color: var(--green-light); }
+  .roles-section .section-label::before { background: var(--green-light); }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .role-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 36px 32px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green-main), var(--green-light));
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: right;
+  }
+
+  .role-card:hover::before { transform: scaleX(1); transform-origin: left; }
+
+  .role-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(116,198,157,0.2);
+    transform: translateY(-6px);
+  }
+
+  .role-emoji {
+    font-size: 44px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .role-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .role-desc {
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .role-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .role-features li {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .role-features li::before {
+    content: '✓';
+    width: 20px;
+    height: 20px;
+    background: rgba(64,145,108,0.2);
+    color: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ===== FEATURES SECTION ===== */
+  .features-section { background: var(--cream); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .feature-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 28px;
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.08);
+    border-color: var(--green-pale);
+  }
+
+  .feature-icon-wrap {
+    width: 56px;
+    height: 56px;
+    background: var(--green-mist);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+  }
+
+  .feature-card:hover .feature-icon-wrap {
+    background: var(--green-main);
+    transform: rotate(-5deg) scale(1.1);
+  }
+
+  .feature-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+
+  .feature-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ===== WHATSAPP SECTION ===== */
+  .whatsapp-section {
+    background: white;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .wa-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .wa-bubble {
+    background: var(--green-mist);
+    border-radius: 18px 18px 18px 4px;
+    padding: 16px 20px;
+    max-width: 340px;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: bubbleIn 0.5s ease forwards;
+    border: 1px solid var(--green-pale);
+  }
+
+  .wa-bubble:nth-child(1) { animation-delay: 0.2s; }
+  .wa-bubble:nth-child(2) { animation-delay: 0.5s; }
+  .wa-bubble:nth-child(3) { animation-delay: 0.8s; }
+  .wa-bubble:nth-child(4) { animation-delay: 1.1s; }
+
+  @keyframes bubbleIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .wa-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .wa-icon { font-size: 18px; }
+  .wa-sender { font-size: 12px; font-weight: 700; color: var(--green-mid); }
+  .wa-time { font-size: 11px; color: var(--text-muted); margin-right: auto; }
+  .wa-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+  /* ===== PRICING SECTION ===== */
+  .pricing-section { background: var(--cream); }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+    align-items: start;
+  }
+
+  .pricing-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px 32px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: all 0.4s;
+    position: relative;
+  }
+
+  .pricing-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.08);
+  }
+
+  .pricing-card.featured {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    transform: scale(1.04);
+  }
+
+  .pricing-card.featured:hover { transform: scale(1.04) translateY(-6px); }
+
+  .pricing-badge {
+    position: absolute;
+    top: -14px;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--gold);
+    color: white;
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pricing-tier {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+
+  .pricing-card.featured .pricing-tier { color: var(--green-pale); }
+
+  .pricing-price {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--dark);
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .pricing-card.featured .pricing-price { color: white; }
+
+  .pricing-period {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  .pricing-card.featured .pricing-period { color: rgba(255,255,255,0.5); }
+
+  .pricing-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .pricing-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .pricing-card.featured .pricing-features li { color: rgba(255,255,255,0.7); }
+
+  .pricing-features li .check {
+    width: 20px;
+    height: 20px;
+    background: var(--green-mist);
+    color: var(--green-main);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .pricing-card.featured .pricing-features li .check {
+    background: rgba(116,198,157,0.2);
+    color: var(--green-light);
+  }
+
+  .btn-pricing {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+
+  .btn-pricing-outline {
+    background: transparent;
+    border: 2px solid var(--green-pale);
+    color: var(--green-dark);
+  }
+
+  .btn-pricing-outline:hover {
+    background: var(--green-mist);
+    border-color: var(--green-main);
+  }
+
+  .btn-pricing-white {
+    background: white;
+    color: var(--green-dark);
+  }
+
+  .btn-pricing-white:hover {
+    background: var(--green-mist);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255,255,255,0.2);
+  }
+
+  /* ===== CTA SECTION ===== */
+  .cta-section {
+    background: var(--green-dark);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(116,198,157,0.15) 0%, transparent 70%);
+  }
+
+  .cta-section .section-title { color: white; max-width: 600px; margin: 0 auto 16px; }
+  .cta-section .section-sub { color: rgba(255,255,255,0.6); margin: 0 auto 40px; }
+  .cta-section .section-label::before { background: var(--green-light); }
+  .cta-section .section-label { color: var(--green-light); justify-content: center; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.5);
+    padding: 60px 60px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  footer .logo { color: white; font-size: 22px; 
+  font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;}
+
+  /* ===== SCROLLED ANIMATIONS ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    nav.scrolled { padding: 12px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .hero { grid-template-columns: 1fr; padding: 120px 24px 60px; text-align: center; }
+    .hero-visual { display: none; }
+    .hero p { margin: 0 auto 40px; }
+    .hero-stats { justify-content: center; }
+    .roles-grid, .features-grid, .pricing-grid { grid-template-columns: 1fr !important; }
+    .pricing-card.featured { transform: scale(1); }
+    .whatsapp-section { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .lang-toggle { top: 10px; right: 10px; bottom: auto; left: auto; transform: none; }
+    .hero-buttons { justify-content: center; }
+  }
+
+  /* Hidden class for translations */
+  [data-ar], [data-en] { display: none; }
+  .lang-ar [data-ar] { display: block; }
+  .lang-en [data-en] { display: block; }
+  .lang-ar [data-ar-inline], .lang-en [data-en-inline] { display: inline; }
+  .lang-ar [data-en-inline], .lang-en [data-ar-inline] { display: none; }
+
+  /* Always show lang-agnostic elements */
+  [data-ar].inline-el, [data-en].inline-el { display: inline; }
+</style>
+</head>
+<body class="lang-ar">
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('ar')">العربية</button>
+  <button class="lang-btn" onclick="setLang('en')">English</button>
+</div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <ul class="nav-links">
+    <li><a href="#features" data-ar>المميزات</a><a href="#features" data-en>Features</a></li>
+    <li><a href="#roles" data-ar>الأدوار</a><a href="#roles" data-en>Roles</a></li>
+    <li><a href="#pricing" data-ar>الأسعار</a><a href="#pricing" data-en>Pricing</a></li>
+    <li><a href="#contact" class="nav-cta" data-ar>تواصل معنا</a><a href="#contact" class="nav-cta" data-en>Contact Us</a></li>
+  </ul>
+  <div class="logo">Clini<span>Q</span></div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      <span data-ar>نظام إدارة العيادات #١ في مصر</span>
+      <span data-en>Egypt's #1 Clinic Management App</span>
+    </div>
+    <h1>
+      <span data-ar>إدارة عيادتك<br>بشكل <span class="highlight">أذكى</span></span>
+      <span data-en>Run Your Clinic<br><span class="highlight">Smarter</span></span>
+    </h1>
+    <p>
+      <span data-ar>تطبيق متكامل للدكاترة والسكرتيرة والمرضى. مواعيد، فواتير، ملفات طبية، ووصفات في مكان واحد.</span>
+      <span data-en>A complete system for doctors, receptionists and patients. Appointments, invoices, medical records and prescriptions — all in one place.</span>
+    </p>
+    <div class="hero-buttons">
+      <a href="#contact" class="btn-primary">
+        <span data-ar>ابدأ الآن</span>
+        <span data-en>Get Started</span>
+        ←
+      </a>
+      <a href="#features" class="btn-secondary">
+        <span data-ar>اعرف أكثر</span>
+        <span data-en>Learn More</span>
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">4</span>
+        <span class="stat-label" data-ar>أدوار متكاملة</span>
+        <span class="stat-label" data-en>Integrated Roles</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">30+</span>
+        <span class="stat-label" data-ar>شاشة متخصصة</span>
+        <span class="stat-label" data-en>Dedicated Screens</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">100%</span>
+        <span class="stat-label" data-ar>عربي وإنجليزي</span>
+        <span class="stat-label" data-en>AR & EN Support</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="phone-mockup">
+      <!-- Floating cards -->
+      <div class="float-card float-card-1">
+        <div class="float-icon">📅</div>
+        <div class="float-title" data-ar>موعد جديد</div>
+        <div class="float-title" data-en>New Booking</div>
+        <div class="float-sub" data-ar>أحمد — ١٠:٣٠ ص</div>
+        <div class="float-sub" data-en>Ahmed — 10:30 AM</div>
+      </div>
+      <div class="float-card float-card-2">
+        <div class="float-icon">💰</div>
+        <div class="float-title" data-ar>إيرادات اليوم</div>
+        <div class="float-title" data-en>Today's Revenue</div>
+        <div class="float-sub">2,400 <span data-ar>ج.م</span><span data-en>EGP</span></div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="app-header">
+            <div class="app-header-text" data-ar>مرحباً، د. محمد 👋</div>
+            <div class="app-header-text" data-en>Welcome, Dr. Mohamed 👋</div>
+            <div class="app-header-sub" data-ar>الأحد، ١٥ يناير ٢٠٢٤</div>
+            <div class="app-header-sub" data-en>Sunday, Jan 15, 2024</div>
+          </div>
+          <div class="app-stats-row">
+            <div class="app-stat-card">
+              <div class="app-stat-icon" style="background:#E8F5E9">📅</div>
+              <div class="app-stat-num">12</div>
+              <div class="app-stat-label" data-ar>موعد اليوم</div>
+              <div class="app-stat-label" data-en>Today's Appts</div>
+            </div>
+            <div class="app-stat-card">
+              <div class="app-stat-icon" style="background:#FFF3E0">⏳</div>
+              <div class="app-stat-num">3</div>
+              <div class="app-stat-label" data-ar>في الانتظار</div>
+              <div class="app-stat-label" data-en>Waiting</div>
+            </div>
+            <div class="app-stat-card">
+              <div class="app-stat-icon" style="background:#E8F5E9">✅</div>
+              <div class="app-stat-num">8</div>
+              <div class="app-stat-label" data-ar>مكتمل</div>
+              <div class="app-stat-label" data-en>Completed</div>
+            </div>
+            <div class="app-stat-card">
+              <div class="app-stat-icon" style="background:#E8F5E9">💰</div>
+              <div class="app-stat-num">2.4k</div>
+              <div class="app-stat-label" data-ar>إيرادات</div>
+              <div class="app-stat-label" data-en>Revenue</div>
+            </div>
+          </div>
+          <div class="app-list">
+            <div class="app-list-title" data-ar>مرضى اليوم</div>
+            <div class="app-list-title" data-en>Today's Patients</div>
+            <div class="app-patient-card">
+              <div class="app-avatar" style="background:#2D6A4F">أ</div>
+              <div>
+                <div class="app-patient-name" data-ar>أحمد محمد</div>
+                <div class="app-patient-name" data-en>Ahmed Mohamed</div>
+                <div class="app-patient-time">10:00</div>
+              </div>
+              <div class="app-status status-waiting" data-ar>انتظار</div>
+              <div class="app-status status-waiting" data-en>Waiting</div>
+            </div>
+            <div class="app-patient-card">
+              <div class="app-avatar" style="background:#40916C">س</div>
+              <div>
+                <div class="app-patient-name" data-ar>سارة علي</div>
+                <div class="app-patient-name" data-en>Sara Ali</div>
+                <div class="app-patient-time">10:30</div>
+              </div>
+              <div class="app-status status-next" data-ar>تالي</div>
+              <div class="app-status status-next" data-en>Next</div>
+            </div>
+            <div class="app-patient-card">
+              <div class="app-avatar" style="background:#74C69D">م</div>
+              <div>
+                <div class="app-patient-name" data-ar>محمود خالد</div>
+                <div class="app-patient-name" data-en>Mahmoud Khaled</div>
+                <div class="app-patient-time">09:00</div>
+              </div>
+              <div class="app-status status-done" data-ar>مكتمل</div>
+              <div class="app-status status-done" data-en>Done</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roles Section -->
+<section class="roles-section" id="roles">
+  <div class="reveal">
+    <!-- <div class="section-label" data-ar>الأدوار</div>
+    <div class="section-label" data-en>User Roles</div> -->
+    <h2 class="section-title">
+      <span data-ar>تطبيق واحد<br>لأربعة أدوار</span>
+      <span data-en>One App<br>Four Roles</span>
+    </h2>
+    <p class="section-sub">
+      <span data-ar>كل دور بيشوف بس اللي يخصه. أمان وخصوصية كاملة.</span>
+      <span data-en>Each role sees only what's relevant. Full security and privacy.</span>
+    </p>
+  </div>
+
+  <div class="roles-grid reveal" style="grid-template-columns: repeat(2,1fr)">
+    <div class="role-card">
+      <span class="role-emoji">🩺</span>
+      <div class="role-title" data-ar>الدكتور</div>
+      <div class="role-title" data-en>Doctor</div>
+      <p class="role-desc" data-ar>شاشة متخصصة للكشف وإدارة المرضى والوصفات والتحاليل.</p>
+      <p class="role-desc" data-en>A dedicated interface for examinations, patient management, prescriptions and lab results.</p>
+      <ul class="role-features">
+        <li data-ar>قائمة مرضى اليوم مرتبة بالوقت</li>
+        <li data-ar>ملف طبي كامل لكل مريض</li>
+        <li data-ar>كتابة التشخيص والعلاج</li>
+        <li data-ar>وصفة طبية رقمية</li>
+        <li data-ar>رفع نتائج التحاليل والأشعة</li>
+        <li data-en>Today's patients sorted by time</li>
+        <li data-en>Full medical profile per patient</li>
+        <li data-en>Write diagnosis & treatment</li>
+        <li data-en>Digital prescriptions</li>
+        <li data-en>Upload lab & radiology results</li>
+      </ul>
+    </div>
+
+    <div class="role-card">
+      <span class="role-emoji">🗂️</span>
+      <div class="role-title" data-ar>السكرتيرة</div>
+      <div class="role-title" data-en>Receptionist</div>
+      <p class="role-desc" data-ar>تحكم كامل في المواعيد والمرضى والفواتير والتقارير.</p>
+      <p class="role-desc" data-en>Full control over appointments, patients, invoices and reports.</p>
+      <ul class="role-features">
+        <li data-ar>داشبورد إحصائيات اليوم</li>
+        <li data-ar>إدارة المواعيد اليومية</li>
+        <li data-ar>قائمة المرضى والبحث</li>
+        <li data-ar>فواتير ومدفوعات</li>
+        <li data-ar>تقارير يومية وشهرية</li>
+        <li data-en>Daily statistics dashboard</li>
+        <li data-en>Daily appointment management</li>
+        <li data-en>Patient list & search</li>
+        <li data-en>Invoices & payments</li>
+        <li data-en>Daily & monthly reports</li>
+      </ul>
+    </div>
+
+    <div class="role-card">
+      <span class="role-emoji">👤</span>
+      <div class="role-title" data-ar>المريض</div>
+      <div class="role-title" data-en>Patient</div>
+      <p class="role-desc" data-ar>المريض يحجز ويتابع مواعيده وتاريخه الطبي من موبايله.</p>
+      <p class="role-desc" data-en>Patients book, track appointments and view their medical history from their phone.</p>
+      <ul class="role-features">
+        <li data-ar>حجز موعد بسهولة في 3 خطوات</li>
+        <li data-ar>متابعة المواعيد القادمة</li>
+        <li data-ar>التاريخ الطبي الكامل</li>
+        <li data-ar>فواتيري ومدفوعاتي</li>
+        <li data-ar>وصفاتي ونتائج تحاليلي</li>
+        <li data-en>Easy 3-step appointment booking</li>
+        <li data-en>Track upcoming appointments</li>
+        <li data-en>Full medical history</li>
+        <li data-en>My invoices & payments</li>
+        <li data-en>My prescriptions & lab results</li>
+      </ul>
+    </div>
+
+    <div class="role-card" style="border-top: 3px solid var(--green-light)">
+      <span class="role-emoji">⚙️</span>
+      <div class="role-title" data-ar>الأدمن</div>
+      <div class="role-title" data-en>Admin</div>
+      <p class="role-desc" data-ar>تحكم كامل في العيادة - اليوزرز، الإعدادات، والتقارير الشاملة.</p>
+      <p class="role-desc" data-en>Full clinic control — users, settings, and comprehensive analytics.</p>
+      <ul class="role-features">
+        <li data-ar>إضافة وإدارة الأطباء والسكرتيرة</li>
+        <li data-ar>تفعيل وتعطيل الحسابات</li>
+        <li data-ar>تقارير وإحصائيات شاملة</li>
+        <li data-ar>إعدادات العيادة (اسم، لوجو، ألوان)</li>
+        <li data-ar>إدارة الفواتير والمواعيد</li>
+        <li data-en>Add & manage doctors and receptionists</li>
+        <li data-en>Activate & deactivate accounts</li>
+        <li data-en>Comprehensive reports & analytics</li>
+        <li data-en>Clinic settings (name, logo, colors)</li>
+        <li data-en>Manage invoices & appointments</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+  <div class="reveal" style="text-align:center; margin-bottom:0">
+    <div class="section-label" style="justify-content:center" data-ar>المميزات</div>
+    <div class="section-label" style="justify-content:center" data-en>Features</div>
+    <h2 class="section-title" style="text-align:center">
+      <span data-ar>كل اللي تحتاجه<br>في تطبيق واحد</span>
+      <span data-en>Everything You Need<br>In One App</span>
+    </h2>
+  </div>
+
+  <div class="features-grid reveal" style="grid-template-columns: repeat(4,1fr)">
+    <div class="feature-card">
+      <div class="feature-icon-wrap">📅</div>
+      <div class="feature-title" data-ar>إدارة المواعيد</div>
+      <div class="feature-title" data-en>Appointment Management</div>
+      <p class="feature-desc" data-ar>جدول مواعيد يومي واضح، تغيير الحالات، وتنبيهات تلقائية للمرضى.</p>
+      <p class="feature-desc" data-en>Clear daily schedule, status updates, and automatic patient reminders.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">💰</div>
+      <div class="feature-title" data-ar>الفواتير والمدفوعات</div>
+      <div class="feature-title" data-en>Invoices & Payments</div>
+      <p class="feature-desc" data-ar>إنشاء فواتير، تتبع المدفوعات، وتقارير إيرادات تفصيلية.</p>
+      <p class="feature-desc" data-en>Create invoices, track payments and detailed revenue reports.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">📋</div>
+      <div class="feature-title" data-ar>الملف الطبي</div>
+      <div class="feature-title" data-en>Medical Records</div>
+      <p class="feature-desc" data-ar>تاريخ طبي كامل لكل مريض، التشخيصات، العلاجات، والتحاليل.</p>
+      <p class="feature-desc" data-en>Complete medical history per patient including diagnoses, treatments and labs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">💊</div>
+      <div class="feature-title" data-ar>الوصفة الرقمية</div>
+      <div class="feature-title" data-en>Digital Prescription</div>
+      <p class="feature-desc" data-ar>وصفة طبية رقمية مرتبة ومنظمة، قابلة للمشاركة عبر واتساب.</p>
+      <p class="feature-desc" data-en>Organized digital prescriptions shareable directly via WhatsApp.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🔬</div>
+      <div class="feature-title" data-ar>التحاليل والأشعة</div>
+      <div class="feature-title" data-en>Lab & Radiology</div>
+      <p class="feature-desc" data-ar>رفع وعرض نتائج التحاليل والأشعة مباشرة في ملف المريض.</p>
+      <p class="feature-desc" data-en>Upload and view lab and radiology results directly in the patient's file.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">📊</div>
+      <div class="feature-title" data-ar>التقارير والإحصائيات</div>
+      <div class="feature-title" data-en>Reports & Analytics</div>
+      <p class="feature-desc" data-ar>تقارير يومية وشهرية تفصيلية للمواعيد والإيرادات والمرضى.</p>
+      <p class="feature-desc" data-en>Detailed daily and monthly reports for appointments, revenue and patients.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">⚙️</div>
+      <div class="feature-title" data-ar>لوحة تحكم الأدمن</div>
+      <div class="feature-title" data-en>Admin Dashboard</div>
+      <p class="feature-desc" data-ar>تحكم كامل في اليوزرز والإعدادات والتقارير الشاملة للعيادة.</p>
+      <p class="feature-desc" data-en>Full control over users, settings and comprehensive clinic analytics.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🏥</div>
+      <div class="feature-title" data-ar>عيادات متعددة</div>
+      <div class="feature-title" data-en>Multi-Clinic</div>
+      <p class="feature-desc" data-ar>نظام واحد يخدم عيادات كتير. بيانات كل عيادة معزولة تماماً.</p>
+      <p class="feature-desc" data-en>One system serving multiple clinics. Each clinic's data is fully isolated.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WhatsApp Section -->
+<section class="whatsapp-section">
+  <div class="reveal">
+    <div class="section-label" data-ar>التواصل</div>
+    <div class="section-label" data-en>Communication</div>
+    <h2 class="section-title">
+      <span data-ar>تنبيهات واتساب<br>تلقائية</span>
+      <span data-en>Automatic WhatsApp<br>Notifications</span>
+    </h2>
+    <p class="section-sub" data-ar>المريض بياخد رسالة واتساب في كل خطوة. مفيش حاجة بتتنسى.</p>
+    <p class="section-sub" data-en>Patients receive a WhatsApp message at every step. Nothing gets missed.</p>
+  </div>
+
+  <div class="wa-messages reveal">
+    <div class="wa-bubble">
+      <div class="wa-header">
+        <span class="wa-icon">✅</span>
+        <span class="wa-sender" data-ar>تأكيد الحجز</span>
+        <span class="wa-sender" data-en>Booking Confirmed</span>
+        <span class="wa-time">10:05</span>
+      </div>
+      <p class="wa-text" data-ar>مرحباً أحمد، تم تأكيد موعدك مع د. محمد غداً الساعة ١٠:٠٠ ص 🌿</p>
+      <p class="wa-text" data-en>Hi Ahmed, your appointment with Dr. Mohamed tomorrow at 10:00 AM is confirmed 🌿</p>
+    </div>
+    <div class="wa-bubble">
+      <div class="wa-header">
+        <span class="wa-icon">⏰</span>
+        <span class="wa-sender" data-ar>تذكير بالموعد</span>
+        <span class="wa-sender" data-en>Appointment Reminder</span>
+        <span class="wa-time">09:00</span>
+      </div>
+      <p class="wa-text" data-ar>تذكير: لديك موعد مع د. محمد اليوم الساعة ١٠:٠٠ ص ⏰</p>
+      <p class="wa-text" data-en>Reminder: You have an appointment with Dr. Mohamed today at 10:00 AM ⏰</p>
+    </div>
+    <div class="wa-bubble">
+      <div class="wa-header">
+        <span class="wa-icon">🧾</span>
+        <span class="wa-sender" data-ar>الفاتورة</span>
+        <span class="wa-sender" data-en>Invoice</span>
+        <span class="wa-time">11:30</span>
+      </div>
+      <p class="wa-text" data-ar>فاتورتك في عيادة د. محمد: ٣٠٠ ج.م. شكراً لثقتك 🧾</p>
+      <p class="wa-text" data-en>Your invoice at Dr. Mohamed's clinic: 300 EGP. Thank you for your trust 🧾</p>
+    </div>
+    <div class="wa-bubble">
+      <div class="wa-header">
+        <span class="wa-icon">🔬</span>
+        <span class="wa-sender" data-ar>نتائج التحاليل</span>
+        <span class="wa-sender" data-en>Lab Results Ready</span>
+        <span class="wa-time">14:00</span>
+      </div>
+      <p class="wa-text" data-ar>نتيجة تحليل الدم جاهزة. يمكنك الاطلاع عليها من التطبيق 🔬</p>
+      <p class="wa-text" data-en>Your blood test results are ready. View them in the app 🔬</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="pricing-section" id="pricing">
+  <div class="reveal" style="text-align:center">
+    <div class="section-label" style="justify-content:center" data-ar>الأسعار</div>
+    <div class="section-label" style="justify-content:center" data-en>Pricing</div>
+    <h2 class="section-title" style="text-align:center">
+      <span data-ar>سعر عادل<br>لكل حجم عيادة</span>
+      <span data-en>Fair Pricing<br>For Every Clinic Size</span>
+    </h2>
+    <p class="section-sub" style="margin:0 auto" data-ar>دفعة واحدة + اشتراك سنوي للدعم والتحديثات.</p>
+    <p class="section-sub" style="margin:0 auto" data-en>One-time license + annual subscription for support & updates.</p>
+  </div>
+
+  <div class="pricing-grid reveal">
+    <div class="pricing-card">
+      <div class="pricing-tier" data-ar>عيادة فردية</div>
+      <div class="pricing-tier" data-en>Solo Clinic</div>
+      <div class="pricing-price" data-ar>تواصل</div>
+      <div class="pricing-price" data-en>Contact</div>
+      <div class="pricing-period" data-ar>للتسعير</div>
+      <div class="pricing-period" data-en>for pricing</div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span><span data-ar>دكتور واحد</span><span data-en>1 Doctor</span></li>
+        <li><span class="check">✓</span><span data-ar>سكرتيرة واحدة</span><span data-en>1 Receptionist</span></li>
+        <li><span class="check">✓</span><span data-ar>مرضى غير محدودين</span><span data-en>Unlimited Patients</span></li>
+        <li><span class="check">✓</span><span data-ar>لوحة تحكم الأدمن</span><span data-en>Admin Dashboard</span></li>
+        <li><span class="check">✓</span><span data-ar>دعم فني</span><span data-en>Technical Support</span></li>
+      </ul>
+      <button class="btn-pricing btn-pricing-outline" data-ar>تواصل معنا</button>
+      <button class="btn-pricing btn-pricing-outline" data-en>Contact Us</button>
+    </div>
+
+    <div class="pricing-card featured">
+      <div class="pricing-badge" data-ar>الأكثر طلباً</div>
+      <div class="pricing-badge" data-en>Most Popular</div>
+      <div class="pricing-tier" data-ar>عيادة متعددة</div>
+      <div class="pricing-tier" data-en>Multi-Doctor</div>
+      <div class="pricing-price" data-ar>تواصل</div>
+      <div class="pricing-price" data-en>Contact</div>
+      <div class="pricing-period" data-ar>للتسعير</div>
+      <div class="pricing-period" data-en>for pricing</div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span><span data-ar>أطباء متعددين</span><span data-en>Multiple Doctors</span></li>
+        <li><span class="check">✓</span><span data-ar>فريق سكرتارية</span><span data-en>Receptionist Team</span></li>
+        <li><span class="check">✓</span><span data-ar>لوحة تحكم الأدمن كاملة</span><span data-en>Full Admin Dashboard</span></li>
+        <li><span class="check">✓</span><span data-ar>تقارير متقدمة</span><span data-en>Advanced Reports</span></li>
+        <li><span class="check">✓</span><span data-ar>تدريب مجاني</span><span data-en>Free Training</span></li>
+      </ul>
+      <button class="btn-pricing btn-pricing-white" data-ar>تواصل معنا</button>
+      <button class="btn-pricing btn-pricing-white" data-en>Contact Us</button>
+    </div>
+
+    <div class="pricing-card">
+      <div class="pricing-tier" data-ar>سلسلة عيادات</div>
+      <div class="pricing-tier" data-en>Clinic Chain</div>
+      <div class="pricing-price" data-ar>تواصل</div>
+      <div class="pricing-price" data-en>Contact</div>
+      <div class="pricing-period" data-ar>للتسعير</div>
+      <div class="pricing-period" data-en>for pricing</div>
+      <ul class="pricing-features">
+        <li><span class="check">✓</span><span data-ar>عيادات متعددة</span><span data-en>Multiple Clinics</span></li>
+        <li><span class="check">✓</span><span data-ar>White Label لكل فرع</span><span data-en>White Label per branch</span></li>
+        <li><span class="check">✓</span><span data-ar>تقارير مجمعة</span><span data-en>Consolidated Reports</span></li>
+        <li><span class="check">✓</span><span data-ar>دعم مخصص ٢٤/٧</span><span data-en>Dedicated 24/7 Support</span></li>
+        <li><span class="check">✓</span><span data-ar>تخصيص كامل</span><span data-en>Full Customization</span></li>
+      </ul>
+      <button class="btn-pricing btn-pricing-outline" data-ar>تواصل معنا</button>
+      <button class="btn-pricing btn-pricing-outline" data-en>Contact Us</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section" id="contact">
+  <div class="reveal">
+    <div class="section-label" data-ar>ابدأ الآن</div>
+    <div class="section-label" data-en>Get Started</div>
+    <h2 class="section-title">
+      <span data-ar>جاهز تبدأ؟<br>تواصل معنا اليوم</span>
+      <span data-en>Ready to Start?<br>Contact Us Today</span>
+    </h2>
+    <p class="section-sub">
+      <span data-ar>فريقنا جاهز يساعدك تبدأ باستخدام CliniQ في عيادتك من أول يوم.</span>
+      <span data-en>Our team is ready to help you get started with CliniQ from day one.</span>
+    </p>
+    <a href="https://wa.me/201028697631" class="btn-primary" style="display:inline-flex; margin-bottom: 16px;">
+      <span>💬</span>
+      <span data-ar>تواصل على واتساب</span>
+      <span data-en>Chat on WhatsApp</span>
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:28px;">
+
+    <!-- Logo + copyright -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="logo" style="font-size:26px;">Clini<span>Q</span></div>
+      <p style="font-size:13px; opacity:0.5;" data-ar>© 2026 CliniQ. جميع الحقوق محفوظة.</p>
+      <p style="font-size:13px; opacity:0.5;" data-en>© 2026 CliniQ. All rights reserved.</p>
+    </div>
+
+    <!-- Divider -->
+    <div style="width:60px; height:1px; background:rgba(255,255,255,0.15);"></div>
+
+    <!-- Developer credit -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <p style="font-size:13px; color:rgba(255,255,255,0.4); letter-spacing:1px; text-transform:uppercase;">Developed by</p>
+      <p style="font-size:20px; font-weight:800; color:var(--green-light); font-family:'Playfair Display',serif;">Mohamed Yahia</p>
+
+      <!-- Social Icons -->
+      <div style="display:flex; gap:14px; align-items:center; margin-top:4px;">
+
+        <!-- WhatsApp -->
+        <a href="https://wa.me/201028697631" target="_blank" title="WhatsApp"
+           style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:all 0.3s;text-decoration:none;"
+           onmouseover="this.style.background='#25D366';this.style.borderColor='#25D366';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='translateY(0)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+
+        <!-- GitHub -->
+        <a href="https://github.com/mido74-mo" target="_blank" title="GitHub"
+           style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:all 0.3s;text-decoration:none;"
+           onmouseover="this.style.background='#333';this.style.borderColor='#555';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='translateY(0)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+        </a>
+
+        <!-- Facebook -->
+        <a href="https://www.facebook.com/mohamad.yahia.3388" target="_blank" title="Facebook"
+           style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:all 0.3s;text-decoration:none;"
+           onmouseover="this.style.background='#1877F2';this.style.borderColor='#1877F2';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='translateY(0)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+
+        <!-- LinkedIn -->
+        <a href="https://www.linkedin.com/in/mohamed-yahia-476195296/" target="_blank" title="LinkedIn"
+           style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:all 0.3s;text-decoration:none;"
+           onmouseover="this.style.background='#0A66C2';this.style.borderColor='#0A66C2';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='translateY(0)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+
+        <!-- Email -->
+        <a href="mailto:m.yahiafathy74@gmail.com" title="Email"
+           style="width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:all 0.3s;text-decoration:none;"
+           onmouseover="this.style.background='#EA4335';this.style.borderColor='#EA4335';this.style.transform='translateY(-3px)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='translateY(0)'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.910 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+  // Language switcher
+  let currentLang = 'ar';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.body.className = 'lang-' + lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === (lang === 'ar' ? 'العربية' : 'English'));
+    });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Staggered reveal for grids
+  document.querySelectorAll('.roles-grid .role-card, .features-grid .feature-card, .pricing-grid .pricing-card').forEach((card, i) => {
+    card.style.transitionDelay = (i * 0.1) + 's';
+    card.classList.add('reveal');
+    observer.observe(card);
+  });
+</script>
+</body>
+</html>
